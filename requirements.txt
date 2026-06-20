@@ -1,0 +1,6 @@
+# Python dependencies for the water density analysis pipeline (Steps 3-6).
+# Step 1 (grid density) requires AmberTools/CPPTRAJ, installed separately.
+
+MDAnalysis>=2.0.0
+numpy>=1.20
+tqdm>=4.60

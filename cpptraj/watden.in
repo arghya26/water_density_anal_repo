@@ -1,0 +1,50 @@
+# ============================================================================
+# watden.in  -  CPPTRAJ input for 3D water-density analysis
+# ----------------------------------------------------------------------------
+# Run with:   cpptraj -i watden.in
+# Purpose:    histogram water-oxygen positions on a 3D grid over the trajectory
+#             to locate high-occupancy hydration sites around the solute.
+# NOTE: edit the topology name, trajectory name, and every residue range
+#       (:1-32 / :33-99999) to match YOUR system before running.
+# ============================================================================
+
+# Load the topology (parm7/prmtop). Here it is the solute-only/no-water parm
+# used for selections; point this at your own topology file.
+parm system_no_water.top
+
+# Read in the trajectory for THIS replica (NetCDF). Change per replica
+# (md001.nc, md002.nc, ...). Repeat this line to read multiple trajectories.
+trajin md001.nc
+
+# Re-image the system so the solute is wrapped to the coordinate origin and
+# stays centered. This is essential: the grid is built in this frame of
+# reference, so the trajectory used later (Step 4) MUST be imaged the same way.
+autoimage origin
+
+# Best-fit RMS-align every frame onto the first frame using solute residues
+# 1-32 (the example RNA). Aligning removes overall tumbling so the grid
+# reflects water positions relative to a fixed solute. Edit the residue range.
+rms first :1-32
+
+# Build the 3D density grid named "wat.grid":
+#   100 0.5  -> 100 bins of 0.5 A along X  (50 A wide)
+#   100 0.5  -> 100 bins of 0.5 A along Y
+#   100 0.5  -> 100 bins of 0.5 A along Z
+#   :WAT@O   -> histogram only water OXYGEN atoms
+#   pdb wat_grid_50_new.pdb -> also write the grid points as a PDB
+#   max .5   -> only write grid points whose density is >= 50% of the maximum
+#              (i.e. keep the high-occupancy hydration sites). The PDB
+#              occupancy column holds the normalized density.
+grid wat.grid 100 0.5 100 0.5 100 0.5 :WAT@O pdb wat_grid_50_new.pdb max .5
+
+# Strip everything except the solute (remove residues 33 and up: water/ions)
+# so the reference/average structures below contain only the solute.
+strip :33-99999
+
+# Write a single-frame PDB of the solute (residues 1-32, first frame only)
+# to use as a structural reference when visualizing the hydration sites.
+trajout first.pdb PDB :1-32 start 1 stop 1 offset 1
+
+# Write the average solute structure over the trajectory as a PDB.
+# (Rename to suit your system, e.g. avg_<system>.pdb.)
+average avg_1g70.pdb PDB :1-32

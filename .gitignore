@@ -1,0 +1,41 @@
+# --- Pipeline outputs ---
+coord_outputs/
+consensus_water_sites.txt
+unique_ids_*.txt
+common_frames_*.txt
+*_matches.out
+*_matches.csv
+
+# --- MD data (usually too large / not for version control) ---
+*.nc
+*.mdcrd
+*.crd
+*.dcd
+*.xtc
+*.trr
+*.top
+*.prmtop
+*.parm7
+*.rst
+*.rst7
+*.restrt
+wat.grid
+
+# Keep the small example PDBs but ignore bulky generated grids
+wat_grid_50_new_rep*.pdb
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
